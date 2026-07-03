@@ -220,3 +220,211 @@ export type CandidateRow = {
 export type Group =
   | { kind: "stage"; stage: StageKey; label: string; items: CandidateRow[] }
   | { kind: "archived"; label: string; items: CandidateRow[] };
+
+// ===== 企画書作成ドメイン（3ペイン workspace） =====
+//
+// grill-me で合意した人事向け企画書スライド（MOL版16枚テンプレ）のデータモデル。
+// Pane 1 = 章立て（pages の順序 + outlineGroup / enabled）
+// Pane 2 = layoutType ごとの編集フィールド
+// Pane 3 = preview 設定 + layoutType に応じたスライド描画（読み取り専用）
+
+/** スライドのレイアウト型。Pane 2 の編集 UI と Pane 3 のプレビューを切り替える discriminant。 */
+export const slideLayoutTypeSchema = z.enum([
+  "cover",
+  "toc",
+  "empathy-a",
+  "freeform",
+  "scope-3a",
+  "scope-3b-overview",
+  "scope-3b-phases",
+  "alternatives-table",
+  "estimate-3col",
+  "pii-reference",
+  "billing-change-2col",
+  "checklist",
+]);
+export type SlideLayoutType = z.infer<typeof slideLayoutTypeSchema>;
+
+/** Pane 1 のサイドバーで章をまとめる単位。 */
+export const outlineGroupSchema = z.enum(["front", "main", "appendix"]);
+export type OutlineGroup = z.infer<typeof outlineGroupSchema>;
+
+/** 全スライド共通のメタ情報。 */
+export const proposalPageMetaSchema = z.object({
+  id: z.string(),
+  /** Pane 1 のツリー表示ラベル。 */
+  outlineLabel: z.string(),
+  /** Pane 3 のスライド見出し（章番号 + タイトル）。 */
+  heading: z.string(),
+  /** false のページは Pane 1 で非表示・プレビュー対象外（3A/3B 切替・章8削除等）。 */
+  enabled: z.boolean().default(true),
+  outlineGroup: outlineGroupSchema,
+});
+export type ProposalPageMeta = z.infer<typeof proposalPageMetaSchema>;
+
+export const coverPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("cover"),
+  clientName: z.string(),
+  title: z.string(),
+  proposalDate: z.string(),
+  companyName: z.string(),
+});
+export type CoverPage = z.infer<typeof coverPageSchema>;
+
+export const tocPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("toc"),
+  /** 目次下の注釈（章3の 3A/3B 切替案内等）。 */
+  note: z.string().optional(),
+});
+export type TocPage = z.infer<typeof tocPageSchema>;
+
+/** 章1 課題共感（a型）: 仮説1行 → 提案の核1行 → CTA。 */
+export const empathyAPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("empathy-a"),
+  hypothesis: z.string(),
+  core: z.string(),
+  cta: z.string(),
+});
+export type EmpathyAPage = z.infer<typeof empathyAPageSchema>;
+
+/** 章2・章6・付録など自由記述スライド。 */
+export const freeformPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("freeform"),
+  body: z.string(),
+});
+export type FreeformPage = z.infer<typeof freeformPageSchema>;
+
+/** 章3A 単一スコープ（Out / In 2カラム）。 */
+export const scope3aPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("scope-3a"),
+  outItems: z.array(z.string()),
+  inItems: z.array(z.string()),
+});
+export type Scope3aPage = z.infer<typeof scope3aPageSchema>;
+
+/** 章3B-1 全体の枠。 */
+export const scope3bOverviewPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("scope-3b-overview"),
+  overallOut: z.string(),
+  overallIn: z.string(),
+  note: z.string().optional(),
+});
+export type Scope3bOverviewPage = z.infer<typeof scope3bOverviewPageSchema>;
+
+export const phaseRowSchema = z.object({
+  phase: z.string(),
+  purpose: z.string(),
+  deliverable: z.string(),
+  duration: z.string(),
+  standaloneContract: z.string(),
+});
+export type PhaseRow = z.infer<typeof phaseRowSchema>;
+
+/** 章3B-2 フェーズ表（最大3行）。 */
+export const scope3bPhasesPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("scope-3b-phases"),
+  phases: z.array(phaseRowSchema).min(1).max(3),
+  note: z.string().optional(),
+});
+export type Scope3bPhasesPage = z.infer<typeof scope3bPhasesPageSchema>;
+
+export const alternativeRowSchema = z.object({
+  label: z.string(),
+  merit: z.string(),
+  demerit: z.string(),
+  fitCondition: z.string(),
+  recommended: z.boolean().default(false),
+});
+export type AlternativeRow = z.infer<typeof alternativeRowSchema>;
+
+/** 章4 代替案とメリデメ（4行×3列 + 推奨行ハイライト）。 */
+export const alternativesTablePageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("alternatives-table"),
+  rows: z.array(alternativeRowSchema).length(4),
+  footnote: z.string().optional(),
+});
+export type AlternativesTablePage = z.infer<typeof alternativesTablePageSchema>;
+
+export const estimateOptionSchema = z.object({
+  name: z.string(),
+  amountRange: z.string(),
+  recommended: z.boolean().default(false),
+});
+export type EstimateOption = z.infer<typeof estimateOptionSchema>;
+
+/** 章5 お見積（3案横並び + 現状維持 + 共通注釈）。 */
+export const estimate3colPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("estimate-3col"),
+  options: z.array(estimateOptionSchema).length(3),
+  statusQuoNote: z.string(),
+  commonNote: z.string(),
+});
+export type Estimate3colPage = z.infer<typeof estimate3colPageSchema>;
+
+/** 個情別紙への1行参照（第7章直前）。 */
+export const piiReferencePageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("pii-reference"),
+  text: z.string(),
+});
+export type PiiReferencePage = z.infer<typeof piiReferencePageSchema>;
+
+/** 章7 請求｜変更（2カラム）。 */
+export const billingChange2colPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("billing-change-2col"),
+  billingItems: z.array(z.string()),
+  changeMgmtItems: z.array(z.string()),
+});
+export type BillingChange2colPage = z.infer<typeof billingChange2colPageSchema>;
+
+/** 章8 次のステップ（チェックリスト）。 */
+export const checklistPageSchema = proposalPageMetaSchema.extend({
+  layoutType: z.literal("checklist"),
+  items: z.array(z.string()).min(1).max(8),
+  footnote: z.string().optional(),
+});
+export type ChecklistPage = z.infer<typeof checklistPageSchema>;
+
+export const proposalPageSchema = z.discriminatedUnion("layoutType", [
+  coverPageSchema,
+  tocPageSchema,
+  empathyAPageSchema,
+  freeformPageSchema,
+  scope3aPageSchema,
+  scope3bOverviewPageSchema,
+  scope3bPhasesPageSchema,
+  alternativesTablePageSchema,
+  estimate3colPageSchema,
+  piiReferencePageSchema,
+  billingChange2colPageSchema,
+  checklistPageSchema,
+]);
+export type ProposalPage = z.infer<typeof proposalPageSchema>;
+
+/** Pane 3 プレビューの描画設定（MOL版テンプレ準拠）。 */
+export const proposalPreviewSchema = z.object({
+  aspectRatio: z.literal("4:3"),
+  primaryColor: z.string(),
+  fontFamily: z.string(),
+  footerConfidentiality: z.string(),
+});
+export type ProposalPreview = z.infer<typeof proposalPreviewSchema>;
+
+/** 章3 の案件別バリアント。enabled フラグと組み合わせて 3A / 3B を切り替える。 */
+export const scopeVariantSchema = z.enum(["3a", "3b"]);
+export type ScopeVariant = z.infer<typeof scopeVariantSchema>;
+
+/**
+ * 企画書ドキュメント全体。
+ * `pages` の配列順が Pane 1 の表示順・プレビュー順の SSoT。
+ */
+export const proposalDocumentSchema = z.object({
+  clientName: z.string(),
+  title: z.string(),
+  proposalDate: z.string(),
+  companyName: z.string(),
+  scopeVariant: scopeVariantSchema,
+  includeChapter8: z.boolean().default(true),
+  preview: proposalPreviewSchema,
+  pages: z.array(proposalPageSchema),
+});
+export type ProposalDocument = z.infer<typeof proposalDocumentSchema>;

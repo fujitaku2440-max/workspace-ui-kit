@@ -10,7 +10,7 @@
  *   - 現時点では key → 日本語ラベルの単純なマッピングとして持つ
  */
 
-import { type AxisKey, type StageKey } from "@/lib/schema";
+import { type AxisKey, type OutlineGroup, type StageKey } from "@/lib/schema";
 
 // ===== 評価観点（4 軸固定、ADR-0005 §13 / design.md D57） =====
 // この雛形は 実績 / 思考力 / コミュニケーション / カルチャーフィット の 4 軸を採用する
@@ -35,6 +35,121 @@ export const STAGE_LABELS: Record<StageKey, string> = {
 // Pane 2 末尾の「アーカイブ済み」グループの見出しラベル。
 // archived === true の候補者を束ねる仮想グループで、ステージとは直交した概念。
 export const ARCHIVED_GROUP_LABEL = "アーカイブ済み";
+
+// ===== 企画書 Pane 1 の章グループ見出し =====
+
+export const OUTLINE_GROUP_LABELS: Record<OutlineGroup, string> = {
+  front: "表紙・目次",
+  main: "本編",
+  appendix: "付録",
+};
+
+// ===== 企画書 Pane 2（ページ内容編集）のラベル =====
+
+export const PAGE_CONTENT_LABELS = {
+  paneTitle: "ページ内容",
+  common: {
+    outlineLabel: "章立て表示名",
+    heading: "スライド見出し",
+  },
+  cover: {
+    clientName: "御社名",
+    title: "提案タイトル",
+    proposalDate: "提案日",
+    companyName: "自社名",
+  },
+  empathyA: {
+    hypothesis: "御社の状況（仮説）",
+    core: "提案の核",
+    cta: "本日の合意事項（CTA）",
+  },
+  freeform: {
+    body: "本文",
+  },
+  scope3a: {
+    outItems: "対象外（Out）",
+    inItems: "対象（In）",
+  },
+  scope3bOverview: {
+    overallOut: "全体 Out",
+    overallIn: "全体 In",
+    note: "注釈",
+  },
+  scope3bPhases: {
+    note: "注釈",
+  },
+  alternativesTable: {
+    footnote: "脚注",
+  },
+  estimate3col: {
+    statusQuoNote: "現状維持",
+    commonNote: "共通注釈",
+  },
+  piiReference: {
+    text: "参照文",
+  },
+  billingChange2col: {
+    billingItems: "請求",
+    changeMgmtItems: "変更管理",
+  },
+  checklist: {
+    items: "チェック項目",
+    footnote: "脚注",
+  },
+  toc: {
+    note: "注釈",
+  },
+} as const;
+
+export const SCOPE_VARIANT_LABELS = {
+  control: "章3スコープ",
+  "3a": "3A 単一",
+  "3b": "3B フェーズ",
+} as const;
+
+export const CHAPTER8_VISIBILITY_LABELS = {
+  control: "章8",
+  show: "表示",
+  hide: "非表示",
+} as const;
+
+export const PROPOSAL_STORAGE_LABELS = {
+  save: "保存",
+  saving: "保存中…",
+  saved: "保存済み",
+  unsaved: "未保存の変更あり",
+  loadError: "案件の読み込みに失敗しました",
+  saveError: "保存に失敗しました",
+  newProposalTitle: "新規案件を作成",
+  newProposalClientName: "御社名",
+  newProposalSubmit: "作成",
+  newProposalCancel: "キャンセル",
+  newProposalButton: "新規案件",
+  newProposalLeaveTitle: "新規案件を作成しますか？",
+  newProposalLeaveBody:
+    "未保存の変更があります。保存せずに新規案件画面へ移動します。下書きはブラウザに退避されています。",
+  newProposalLeaveConfirm: "新規案件へ",
+  filenameConflictTitle: "同名の案件ファイルがあります",
+  filenameConflictBody: (suggested: string) =>
+    `${suggested} で作成しますか？`,
+  filenameConflictConfirm: "別名で作成",
+  draftRestoreTitle: "下書きがあります",
+  draftRestoreBody: "前回の編集内容を復元しますか？",
+  draftRestoreConfirm: "復元する",
+  draftRestoreDiscard: "破棄して続行",
+  existingProposalsTitle: "保存済みの案件を開く",
+  openProposal: "開く",
+  demoBanner:
+    "デモ表示モード — 変更は保存されません。編集・保存はローカル（npm run dev）で利用できます。",
+  demoReadOnlyError: "デモモードでは保存できません",
+} as const;
+
+export const PAGE_PREVIEW_LABELS = {
+  paneTitle: "画面プレビュー",
+  empty: "左の章立てからページを選択してください。",
+  coverFooter: "© Master of Life Co.,Ltd. All Rights Reserved.",
+  tocAppendix: "付録",
+} as const;
 
 // ===== Pane 3 ダッシュボードのセクション見出し（ADR-0014） =====
 

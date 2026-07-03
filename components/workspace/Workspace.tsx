@@ -112,7 +112,6 @@ export function Workspace({
   const [pane4ManuallyClosed, setPane4ManuallyClosed] = useState(false);
   // Pane 3 ヘッダー帯（Collapsible）の開閉。候補者切替で閉じ、新規追加で開く。
   const [applicationInfoOpen, setApplicationInfoOpen] = useState(false);
-
   // Pane 4 の展開状態を派生計算（ADR-0015 §9 大決定 G）。
   // selectedDetail !== null かつ手動で畳んでいない → 開いている。
   const pane4Open = selectedDetail !== null && !pane4ManuallyClosed;
@@ -412,6 +411,7 @@ export function Workspace({
       />
       <SidebarInset className="flex min-w-0 flex-col bg-background">
         <GlobalHeader
+          variant="recruitment"
           departmentTitle={departmentTitle}
           positionTitle={positionTitle}
           candidateName={profile.name}

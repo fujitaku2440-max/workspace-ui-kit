@@ -1,0 +1,265 @@
+{
+  "clientName": "株式会社ABC",
+  "title": "人事制度設計・運用定着支援のご提案",
+  "proposalDate": "2026年6月1日",
+  "companyName": "株式会社Master of Life",
+  "scopeVariant": "3a",
+  "includeChapter8": true,
+  "preview": {
+    "aspectRatio": "4:3",
+    "primaryColor": "#005395",
+    "fontFamily": "Meiryo UI",
+    "footerConfidentiality": "社外秘"
+  },
+  "pages": [
+    {
+      "id": "cover",
+      "outlineLabel": "表紙",
+      "heading": "表紙",
+      "enabled": true,
+      "outlineGroup": "front",
+      "layoutType": "cover",
+      "clientName": "株式会社ABC",
+      "title": "人事制度設計・運用定着支援のご提案",
+      "proposalDate": "2026年6月1日",
+      "companyName": "株式会社Master of Life"
+    },
+    {
+      "id": "toc",
+      "outlineLabel": "目次",
+      "heading": "目次",
+      "enabled": true,
+      "outlineGroup": "front",
+      "layoutType": "toc",
+      "note": "章3は 3A または 3B を使用。不要なスライドは非表示にしてください。"
+    },
+    {
+      "id": "ch1",
+      "outlineLabel": "1. 課題共感",
+      "heading": "1. 課題共感",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "empathy-a",
+      "hypothesis": "評価制度の運用負荷が高く、現場マネージャーの負担が増大している",
+      "core": "現状診断と制度設計を段階的に実施し、運用定着まで伴走する",
+      "cta": "標準案（Phase1+2）の方向性合意／個情別紙の確認"
+    },
+    {
+      "id": "ch2",
+      "outlineLabel": "2. 提案の全体像",
+      "heading": "2. 提案の全体像",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "freeform",
+      "body": "【何を・なぜ今】\n・背景：評価運用の属人化と工数増\n・アプローチ：現状診断 → 制度設計 → 運用定着支援\n・期待成果：マネージャー負荷の平準化と評価の納得感向上\n\n※ フェーズ案件では将来の拡張（Phase3等）をここで1行触れてもよい"
+    },
+    {
+      "id": "ch3a",
+      "outlineLabel": "3. スコープ（3A）",
+      "heading": "3. スコープ（3A：単一スコープ）",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "scope-3a",
+      "outItems": [
+        "全社展開前の大規模システム更改",
+        "個別労務相談・法改正対応の常駐支援",
+        "他部門（営業・製造）向けの評価制度設計"
+      ],
+      "inItems": [
+        "現状ヒアリングと課題整理（2週間）",
+        "評価制度ドラフトと運用ルール策定",
+        "マネージャー向け説明会・Q&A（2回）"
+      ]
+    },
+    {
+      "id": "ch3b-overview",
+      "outlineLabel": "3. スコープ（3B-1）",
+      "heading": "3. スコープ（3B：全体の枠）",
+      "enabled": false,
+      "outlineGroup": "main",
+      "layoutType": "scope-3b-overview",
+      "overallOut": "プログラム全体でシステム更改や全社一斉展開は実施しない",
+      "overallIn": "人事部門の評価運用が自走できる状態まで段階的に支援する",
+      "note": "Phase2以降は前フェーズの成果を前提とします"
+    },
+    {
+      "id": "ch3b-phases",
+      "outlineLabel": "3. スコープ（3B-2）",
+      "heading": "3. スコープ（3B：フェーズ表）",
+      "enabled": false,
+      "outlineGroup": "main",
+      "layoutType": "scope-3b-phases",
+      "phases": [
+        {
+          "phase": "Phase1",
+          "purpose": "現状診断と課題の可視化",
+          "deliverable": "診断レポート・改善方針",
+          "duration": "2週間",
+          "standaloneContract": "可"
+        },
+        {
+          "phase": "Phase2",
+          "purpose": "制度設計と運用定着",
+          "deliverable": "制度ドラフト・運用マニュアル",
+          "duration": "6週間",
+          "standaloneContract": "要P1完了"
+        },
+        {
+          "phase": "Phase3",
+          "purpose": "全社展開準備",
+          "deliverable": "展開計画・教育コンテンツ",
+          "duration": "4週間",
+          "standaloneContract": "要P2完了"
+        }
+      ],
+      "note": "2フェーズ案件は Phase1・Phase2 の2行のみ使用"
+    },
+    {
+      "id": "ch4",
+      "outlineLabel": "4. 代替案とメリデメ",
+      "heading": "4. 代替案とメリデメ",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "alternatives-table",
+      "rows": [
+        {
+          "label": "現状維持",
+          "merit": "追加コストなし\n社内負荷が増えない",
+          "demerit": "課題が残る\n機会損失が続く",
+          "fitCondition": "今年は予算・体制を\n動かせない場合",
+          "recommended": false
+        },
+        {
+          "label": "ライト",
+          "merit": "小さく着手できる\n社内合意が取りやすい",
+          "demerit": "根本解決は限定的\n後から拡張が必要",
+          "fitCondition": "まず効果検証だけ\nしたい場合",
+          "recommended": false
+        },
+        {
+          "label": "★標準（推奨）",
+          "merit": "課題に正面から対応\n費用対効果が最良",
+          "demerit": "社内の関与が必要\n（設計・運用）",
+          "fitCondition": "本気で定着・成果を\n狙う場合",
+          "recommended": true
+        },
+        {
+          "label": "フル",
+          "merit": "最大範囲を一括で\nカバー",
+          "demerit": "一括の負担・期間が\n長くなる",
+          "fitCondition": "最初から最後まで\n伴走したい場合",
+          "recommended": false
+        }
+      ],
+      "footnote": "金額は章5へ。2フェーズ案件では標準＝段階契約／フル＝一括"
+    },
+    {
+      "id": "ch5",
+      "outlineLabel": "5. お見積",
+      "heading": "5. お見積",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "estimate-3col",
+      "options": [
+        {
+          "name": "ライト",
+          "amountRange": "80〜120万円（税別）",
+          "recommended": false
+        },
+        {
+          "name": "★標準（推奨）",
+          "amountRange": "150〜200万円（税別）",
+          "recommended": true
+        },
+        {
+          "name": "フル",
+          "amountRange": "250〜300万円（税別）",
+          "recommended": false
+        }
+      ],
+      "statusQuoNote": "現状維持：追加費用 0円\n（運用負荷増・評価の納得感低下が継続するリスク）",
+      "commonNote": "・税別表示／キックオフ時50%・完了時50%／正式見積はヒアリング後に確定"
+    },
+    {
+      "id": "ch6",
+      "outlineLabel": "6. スケジュール・体制",
+      "heading": "6. スケジュール・体制",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "freeform",
+      "body": "【スケジュール（概略）】\n・キックオフ：2026年7月第1週\n・Phase1完了：2026年7月末\n・最終成果物：2026年9月末\n\n【体制】\n・プロジェクトオーナー（御社）：人事部 部長\n・弊社担当：コンサルタント（主担当）＋アシスタント"
+    },
+    {
+      "id": "pii-ref",
+      "outlineLabel": "個情別紙への参照",
+      "heading": "個人情報の取扱い",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "pii-reference",
+      "text": "個人情報の取扱い：別紙「個人情報の取扱いに関する覚書（案）」をご確認ください"
+    },
+    {
+      "id": "ch7",
+      "outlineLabel": "7. 請求・変更管理",
+      "heading": "7. 請求・変更管理",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "billing-change-2col",
+      "billingItems": [
+        "・支払条件：キックオフ時50%・完了時50%",
+        "・請求タイミング：月末締め翌月末払い",
+        "・経費：実費精算（事前合意の範囲）",
+        "詳細 → 付録A"
+      ],
+      "changeMgmtItems": [
+        "・スコープ変更は書面合意後に実施",
+        "・追加費用は工数見積に基づき提示",
+        "・承認フロー：御社オーナー承認",
+        "詳細 → 付録B"
+      ]
+    },
+    {
+      "id": "ch8",
+      "outlineLabel": "8. 次のステップ",
+      "heading": "8. 次のステップ（発注まで）",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "checklist",
+      "items": [
+        "1. 本日：推奨案（標準）の方向性合意",
+        "2. 5営業日以内：正式見積の提示",
+        "3. 並行：個人情報の取扱い（別紙）の確認・合意",
+        "4. 社内回し：請求・変更（本編・付録）／個情（別紙）",
+        "5. 発注書発行 → キックオフ日程調整"
+      ],
+      "footnote": "継続案件・次アクション確定済みの場合はこのスライドを非表示にできます"
+    },
+    {
+      "id": "appendix-a",
+      "outlineLabel": "付録A. 請求・契約条件",
+      "heading": "付録A：請求・契約条件",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": "【請求・契約条件（詳細）】\n・準拠法・管轄\n・契約期間・自動更新の有無\n・成果物の著作権・利用範囲\n・秘密保持・再委託の扱い"
+    },
+    {
+      "id": "appendix-b",
+      "outlineLabel": "付録B. 変更管理",
+      "heading": "付録B：変更管理・スコープ変更",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": "【変更管理（詳細）】\n・変更要求の起票方法\n・見積・承認・実施のフロー\n・スコープ外作業の扱い\n・変更履歴の記録方法"
+    },
+    {
+      "id": "appendix-c",
+      "outlineLabel": "付録C. 想定Q&A",
+      "heading": "付録C：想定Q&A",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": "【想定Q&A】\nQ. 社内の関与工数はどの程度必要ですか？\nA. 月4〜8時間程度のレビュー・意思決定を想定しています。\n\nQ. 他社事例はありますか？\nA. 同規模の製造業・IT企業での支援実績があります（口頭でご紹介可能）。"
+    }
+  ]
+}

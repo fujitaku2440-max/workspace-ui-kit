@@ -3,11 +3,13 @@ import { describe, it, expect } from "vitest";
 import {
   candidatesSchema,
   departmentsSchema,
+  proposalDocumentSchema,
   workspaceSchema,
 } from "@/lib/schema";
 
 import positionsData from "@/data/positions.json";
 import candidatesData from "@/data/candidates.json";
+import proposalData from "@/data/proposal.json";
 import workspaceData from "@/data/workspace.json";
 
 describe("data/*.json schema validation", () => {
@@ -23,6 +25,11 @@ describe("data/*.json schema validation", () => {
 
   it("data/workspace.json は workspaceSchema を満たす", () => {
     const result = workspaceSchema.safeParse(workspaceData);
+    expect(result.success).toBe(true);
+  });
+
+  it("data/proposal.json は proposalDocumentSchema を満たす", () => {
+    const result = proposalDocumentSchema.safeParse(proposalData);
     expect(result.success).toBe(true);
   });
 });

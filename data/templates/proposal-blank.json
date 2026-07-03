@@ -1,0 +1,229 @@
+{
+  "clientName": "",
+  "title": "",
+  "proposalDate": "",
+  "companyName": "株式会社Master of Life",
+  "scopeVariant": "3a",
+  "includeChapter8": true,
+  "preview": {
+    "aspectRatio": "4:3",
+    "primaryColor": "#005395",
+    "fontFamily": "Meiryo UI",
+    "footerConfidentiality": "社外秘"
+  },
+  "pages": [
+    {
+      "id": "cover",
+      "outlineLabel": "表紙",
+      "heading": "表紙",
+      "enabled": true,
+      "outlineGroup": "front",
+      "layoutType": "cover",
+      "clientName": "",
+      "title": "",
+      "proposalDate": "",
+      "companyName": "株式会社Master of Life"
+    },
+    {
+      "id": "toc",
+      "outlineLabel": "目次",
+      "heading": "目次",
+      "enabled": true,
+      "outlineGroup": "front",
+      "layoutType": "toc",
+      "note": "章3は 3A または 3B を使用。不要なスライドは非表示にしてください。"
+    },
+    {
+      "id": "ch1",
+      "outlineLabel": "1. 課題共感",
+      "heading": "1. 課題共感",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "empathy-a",
+      "hypothesis": "",
+      "core": "",
+      "cta": ""
+    },
+    {
+      "id": "ch2",
+      "outlineLabel": "2. 提案の全体像",
+      "heading": "2. 提案の全体像",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "freeform",
+      "body": ""
+    },
+    {
+      "id": "ch3a",
+      "outlineLabel": "3. スコープ（3A）",
+      "heading": "3. スコープ（3A：単一スコープ）",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "scope-3a",
+      "outItems": [""],
+      "inItems": [""]
+    },
+    {
+      "id": "ch3b-overview",
+      "outlineLabel": "3. スコープ（3B-1）",
+      "heading": "3. スコープ（3B：全体の枠）",
+      "enabled": false,
+      "outlineGroup": "main",
+      "layoutType": "scope-3b-overview",
+      "overallOut": "",
+      "overallIn": "",
+      "note": ""
+    },
+    {
+      "id": "ch3b-phases",
+      "outlineLabel": "3. スコープ（3B-2）",
+      "heading": "3. スコープ（3B：フェーズ表）",
+      "enabled": false,
+      "outlineGroup": "main",
+      "layoutType": "scope-3b-phases",
+      "phases": [
+        {
+          "phase": "Phase1",
+          "purpose": "",
+          "deliverable": "",
+          "duration": "",
+          "standaloneContract": ""
+        },
+        {
+          "phase": "Phase2",
+          "purpose": "",
+          "deliverable": "",
+          "duration": "",
+          "standaloneContract": ""
+        },
+        {
+          "phase": "Phase3",
+          "purpose": "",
+          "deliverable": "",
+          "duration": "",
+          "standaloneContract": ""
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "ch4",
+      "outlineLabel": "4. 代替案とメリデメ",
+      "heading": "4. 代替案とメリデメ",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "alternatives-table",
+      "rows": [
+        {
+          "label": "現状維持",
+          "merit": "",
+          "demerit": "",
+          "fitCondition": "",
+          "recommended": false
+        },
+        {
+          "label": "ライト",
+          "merit": "",
+          "demerit": "",
+          "fitCondition": "",
+          "recommended": false
+        },
+        {
+          "label": "★標準（推奨）",
+          "merit": "",
+          "demerit": "",
+          "fitCondition": "",
+          "recommended": true
+        },
+        {
+          "label": "フル",
+          "merit": "",
+          "demerit": "",
+          "fitCondition": "",
+          "recommended": false
+        }
+      ],
+      "footnote": ""
+    },
+    {
+      "id": "ch5",
+      "outlineLabel": "5. お見積",
+      "heading": "5. お見積",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "estimate-3col",
+      "options": [
+        { "name": "ライト", "amountRange": "", "recommended": false },
+        { "name": "★標準（推奨）", "amountRange": "", "recommended": true },
+        { "name": "フル", "amountRange": "", "recommended": false }
+      ],
+      "statusQuoNote": "",
+      "commonNote": ""
+    },
+    {
+      "id": "ch6",
+      "outlineLabel": "6. スケジュール・体制",
+      "heading": "6. スケジュール・体制",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "freeform",
+      "body": ""
+    },
+    {
+      "id": "pii-ref",
+      "outlineLabel": "個情別紙への参照",
+      "heading": "個人情報の取扱い",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "pii-reference",
+      "text": "個人情報の取扱い：別紙「個人情報の取扱いに関する覚書（案）」をご確認ください"
+    },
+    {
+      "id": "ch7",
+      "outlineLabel": "7. 請求・変更管理",
+      "heading": "7. 請求・変更管理",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "billing-change-2col",
+      "billingItems": [""],
+      "changeMgmtItems": [""]
+    },
+    {
+      "id": "ch8",
+      "outlineLabel": "8. 次のステップ",
+      "heading": "8. 次のステップ（発注まで）",
+      "enabled": true,
+      "outlineGroup": "main",
+      "layoutType": "checklist",
+      "items": [""],
+      "footnote": ""
+    },
+    {
+      "id": "appendix-a",
+      "outlineLabel": "付録A. 請求・契約条件",
+      "heading": "付録A：請求・契約条件",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": ""
+    },
+    {
+      "id": "appendix-b",
+      "outlineLabel": "付録B. 変更管理",
+      "heading": "付録B：変更管理・スコープ変更",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": ""
+    },
+    {
+      "id": "appendix-c",
+      "outlineLabel": "付録C. 想定Q&A",
+      "heading": "付録C：想定Q&A",
+      "enabled": true,
+      "outlineGroup": "appendix",
+      "layoutType": "freeform",
+      "body": ""
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 # workspace-ui-kit
 
-採用管理ドメインの **4ペイン Next.js 16 × shadcn/ui ワークスペース雛形**。
+人事向け **企画書作成 3ペイン** の Next.js 16 × shadcn/ui ワークスペース（元は採用管理 4 ペイン雛形）。
 受講生向けの動かし方・業種変更手順は README を参照。
 
 ## 視覚 SSoT
 
-画面の SSoT（Single Source of Truth = 情報の正本）は `components/workspace/Workspace.tsx`。
+画面の SSoT（Single Source of Truth = 情報の正本）は `components/workspace/ProposalWorkspace.tsx`。
+データの SSoT は `lib/schema.ts`（企画書ドメイン）と `data/proposal.json`。
+採用管理 4 ペイン（`Workspace.tsx`）は参照専用。
 **ADR と実装で矛盾したら ADR-003 が正、実装は段階的に追従する**。
 （ADR-0015 仕様への追従は別タスクで進める。詳細は ADR-003 §13 R1 参照）
 

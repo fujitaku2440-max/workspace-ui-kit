@@ -1,223 +1,244 @@
 ---
 name: designing-workspace-ui
-description: 配布物/workspace-ui-kit のワークスペース UI 作業（ペイン修正・コンポーネント追加・色や角丸や余白の変更・レイアウト調整・情報設計の検討・JSX の編集）で、shadcn idiom に準拠したコード生成とデザイン規律を強制するスキル。「Pane を変えたい」「ボタンを追加したい」「色を変えたい」「コンポーネントを作りたい」「workspace の見た目を直したい」「余白を直したい」「フォームを追加したい」「レイアウトを調整したい」と依頼された際に使用する。次の場合は使用しない: components/ 配下を編集しない単純な質問・タイポ修正・README やドキュメントのみの編集・openspec/ の ADR 起草のみ・テストコードのみの修正・依存パッケージ更新。
+description: 企画書作成 3 ペインワークスペース（章立て・ページ内容編集・画面プレビュー）の UI 作業で、shadcn idiom に準拠したコード生成とデザイン規律を強制するスキル。「Pane を変えたい」「章を追加したい」「プレビューを直したい」「3A/3B を変えたい」「色を変えたい」「フォームを追加したい」「proposal.json の型を足したい」と依頼された際に使用する。次の場合は使用しない: components/ 配下を編集しない単純な質問・タイポ修正・README のみ・テストのみ・依存パッケージ更新・採用管理 legacy ファイルの機能追加。
 ---
 
-# Designing Workspace UI
+# Designing Proposal Workspace UI
 
-`配布物/workspace-ui-kit` で UI を編集する際は、以下の2軸を必ず両方適用する:
+人事向け **企画書スライド** を編集する 3 ペインワークスペースの UI スキル。
+`app/page.tsx` → `ProposalWorkspace` が画面の入口。採用管理 4 ペイン（`Workspace.tsx`）は参照専用（[references/recruitment-legacy.md](references/recruitment-legacy.md)）。
+
+編集時は以下の 2 軸を **必ず両方** 適用する:
 
 1. **shadcn idiom に従ってコード生成する** — base UI / semantic token / 親管理の余白
-2. **SSoT を経由しないデザイン変更を拒否する** — トークン・部品・パターン・情報設計の不足は4分岐で診断し、ユーザーに確認する
+2. **SSoT を経由しないデザイン変更を拒否する** — トークン・部品・パターン・情報設計の不足は 4 分岐で診断し、ユーザーに確認する
 
-CLAUDE.md の「コード生成ルール」を常時適用の禁止事項として参照する。本スキルはその詳細根拠とプロジェクト固有規律を提供する。
+CLAUDE.md の「コード生成ルール」を常時適用の禁止事項として参照する。
 
-## 依存
+## レイアウト（3 ペイン）
 
-このスキルが参照する SSoT:
+```
+<SidebarProvider>
+┌─ Pane 1: OutlinePane（章立て） ─┬─ SidebarInset ─────────────────────┐
+│  enabled なページのみツリー表示   │ GlobalHeader（パンくず + 案件トグル）│
+│                                 │ ┌─ Pane 2 ─┬─ Pane 3 ────────────┐ │
+│                                 │ │PageContent│ PagePreview（4:3）  │ │
+└─────────────────────────────────┴─┴──────────┴──────────────────────┘
+```
 
-- `app/globals.css` — デザイントークン（`@theme` 内の CSS 変数）
-- `components.json` — shadcn 設定（base / style / iconLibrary / alias。ファイルを読んで確認する）
-- `components/ui/` — shadcn 素体（編集可能。方針は後述）
-- `components/primitives/` — プロジェクト固有プリミティブ（`ls` して確認する。名前はハードコードしない）
-- `openspec/decision/` — ADR（ペイン責務・配色・角丸等。番号はハードコードせず `ls` で最新を確認する）
+| ペイン | コンポーネント | 責務 |
+|--------|----------------|------|
+| Pane 1 | `OutlinePane.tsx` | 章立てツリー。`outlineGroup`（front/main/appendix）でグループ化。`enabled: false` は非表示 |
+| Pane 2 | `PageContentPane.tsx` | 選択ページの **編集**。`layoutType` ごとに `Inline*` フィールドを出し分け |
+| Pane 3 | `PagePreviewPane.tsx` | 選択ページの **読み取り専用プレビュー**。Pane 2 と同じ state を描画するだけ |
 
-前提: shadcn スキル（`.claude/skills/shadcn/`）がインストール済みであること。ただしこのスキルから shadcn スキルを読みに行く指示は出さない。必要なルールは自己完結で持つ。
+親 state は `ProposalWorkspace.tsx` が保持する。Pane 2 で編集 → Pane 3 がリアルタイム反映。**Pane 3 に編集 UI を置かない。**
+
+## データ SSoT
+
+| 層 | パス | 内容 |
+|----|------|------|
+| スキーマ | `lib/schema.ts` | `ProposalDocument` / `ProposalPage`（`layoutType` discriminated union） |
+| 種データ | `data/proposal.json` | 案件サンプル（株式会社ABC） |
+| ワークスペース名 | `data/workspace.json` | `name` / `icon`（Pane 1 ヘッダー・メタデータ） |
+| ラベル | `lib/labels.ts` | `PAGE_CONTENT_LABELS` / `SCOPE_VARIANT_LABELS` / `CHAPTER8_VISIBILITY_LABELS` 等 |
+| 更新ヘルパー | `lib/computed/proposal.ts` | `updatePageInDocument` / `setScopeVariantInDocument` / `setIncludeChapter8InDocument` |
+| 章立て派生 | `lib/computed/outline.ts` | `groupEnabledPages` |
+
+**データの流れ:** `data/proposal.json` → `app/page.tsx` で Zod parse → `ProposalWorkspace` に props → 編集は `proposal` state に反映。
+
+### 案件レベルのフラグ
+
+| フィールド | UI | 挙動 |
+|------------|-----|------|
+| `scopeVariant: "3a" \| "3b"` | `ScopeVariantToggle`（GlobalHeader） | 3a → `scope-3a` ページのみ enabled。3b → `scope-3b-*` のみ enabled |
+| `includeChapter8: boolean` | `Chapter8VisibilityToggle`（GlobalHeader） | false → `layoutType: "checklist"`（章8）を disabled |
+
+切替時に選択中ページが無効になる場合は `ProposalWorkspace` がフォールバック先へ `selectedPageId` を移す。
+
+### ページ型（layoutType）
+
+`ProposalPage` は `layoutType` で分岐する。Pane 2（編集）と Pane 3（プレビュー）の **両方** に同じ分岐を実装する。
+
+| layoutType | 用途 |
+|------------|------|
+| `cover` | 表紙 |
+| `toc` | 目次 |
+| `empathy-a` | 章1 課題共感 |
+| `freeform` | 章2 / 章6 / 付録 |
+| `scope-3a` | 章3A Out/In |
+| `scope-3b-overview` | 章3B-1 全体枠 |
+| `scope-3b-phases` | 章3B-2 フェーズ表 |
+| `alternatives-table` | 章4 |
+| `estimate-3col` | 章5 |
+| `pii-reference` | 個情別紙への1行参照 |
+| `billing-change-2col` | 章7 |
+| `checklist` | 章8 |
+
+新しい `layoutType` を足すときは **schema → JSON → PageContentPane → PagePreviewPane** の順。1 ステップずつ。
+
+### プレビュー設定
+
+`proposal.preview`（MOL 準拠）:
+
+- `aspectRatio: "4:3"`
+- `primaryColor`（例 `#005395`）— プレビュー見出し・ライン・表ラベルに `style` で適用可（データ駆動のブランド色）
+- `fontFamily`（例 `Meiryo UI`）— スライド枠に適用
+- `footerConfidentiality` — フッタ `御社名｜社外秘`
+
+UI トークン（`bg-card` / `text-muted-foreground` 等）は `app/globals.css` を優先。プレビュー内の案件ブランド色だけ `preview.primaryColor` を使う。
+
+## 依存（視覚 SSoT）
+
+- `app/globals.css` — デザイントークン（`@theme`）
+- `components.json` — shadcn 設定（base / `render` API）
+- `components/ui/` — shadcn 素体（編集可。方針は後述）
+- `components/primitives/` — `InlineTextField` / `InlineTextareaField` / `InlineFieldRow` / `SectionLabel`
+- `components/workspace/ProposalWorkspace.tsx` および `OutlinePane` / `PageContentPane` / `PagePreviewPane` — **本番 UI の SSoT**
+
+`openspec/decision/` の ADR は採用管理向けが多い。企画書で矛盾したら **本スキルと実装が正**。ADR は参考程度。
 
 ## コード生成ルール
 
-CLAUDE.md の禁止事項の根拠と、このプロジェクトでの適用方法を示す。
-
 ### 中心の禁止事項
 
-| 禁止                                                       | 正しい方法                            | なぜ                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `space-y-*` / `space-x-*`                                  | `flex flex-col gap-*` / `flex gap-*`  | 子要素が条件で消えたとき余白が崩れる。親が管理すれば子が何個でも安定                 |
-| `className` で色・フォントサイズ・フォントウェイトを上書き | variant / semantic token / CSS 変数   | コピペが蔓延し、ダークモードで対応漏れが起きる。部品側にサイズ展開を用意する         |
-| 生の色クラス（`bg-blue-500` 等）                           | `bg-primary` 等の semantic token      | テーマ変更時に全ファイル書き換えになる。名前で指定すれば定義 1箇所で済む             |
-| `w-N h-N`（正方形時）                                      | `size-N`                              | 「正方形にしたい」意図が明確になる                                                   |
-| `asChild`（radix の API）                                  | `render`（base の API）               | このプロジェクトは base を使用（`components.json` で確認）。radix の書き方は動かない |
-| shadcn 部品がある場面で自前の div                          | `Badge` / `Separator` / `Skeleton` 等 | a11y・ダークモード・テーマ連動が組み込み済み。自作すると全部欠落する                 |
+| 禁止 | 正しい方法 |
+|------|------------|
+| `space-y-*` / `space-x-*` | `flex flex-col gap-*` / `flex gap-*` |
+| `className` で色・フォントサイズ・ウェイトを上書き | variant / semantic token / CSS 変数 |
+| 生の色クラス（`bg-blue-500` 等） | `bg-primary` 等（プレビューの `primaryColor` は例外） |
+| `w-N h-N`（正方形時） | `size-N` |
+| `asChild` | `render`（base UI） |
+| shadcn 部品がある場面で自前 div | `Badge` / `Separator` / `Card` 等 |
 
-このプロジェクトで最も誤りやすいパターン（**必ず暗記**）:
+**必ず暗記（base UI）:**
 
 ```tsx
-// Incorrect — radix の書き方は base では動かない
+// Incorrect
 <DialogTrigger asChild>
-  <Button variant="outline">設定を開く</Button>
+  <Button variant="outline">設定</Button>
 </DialogTrigger>
 
-// Correct — base の API
-<DialogTrigger render={<Button variant="outline" />}>
-  設定を開く
-</DialogTrigger>
+// Correct
+<DialogTrigger render={<Button variant="outline" />}>設定</DialogTrigger>
 ```
 
-その他のパターン（スペーシング・タイポグラフィ・セマンティックカラー・アイコン・コンポジション・フォーム）は [references/coding-rules.md](references/coding-rules.md) を参照。
+詳細: [references/coding-rules.md](references/coding-rules.md)
+
+### 2 ペイン編集の規律
+
+**Pane 2 = 編集、Pane 3 = 読み取り専用。**
+
+- プレビューに `Inline*` や `input` を置かない
+- 派生 state を `useEffect` で Pane 2 から複製しない。親の `selectedPage` をそのまま渡す
+- ページ切替時は `key={page.id}` でフォームをリマウント（`defaultValue` の Inline* が正しく追従）
+
+### インライン編集プリミティブ
+
+`components/primitives/` の `Inline*` を再利用する。新しい編集 UI の流派を増やさない。
+
+**禁止:** 鉛筆アイコン式 / 「編集」ボタン式 / 編集専用モーダル（業務 Dialog・追加・削除は既存 `AddItemDialog` パターン踏襲で可）
+
+**保存規約:**
+
+- 1 行: Enter / blur で保存、Esc でキャンセル
+- 複数行: **Cmd+Enter** で保存、Esc でキャンセル、blur で保存
+
+### リスト項目の編集
+
+箇条書き（Out/In、請求・変更、チェック項目）は `PageContentPane` の `StringListField` パターン（textarea・1 行 1 項目）を踏襲する。
 
 ### components/ui/ の編集方針
 
-shadcn の Open Code 思想に基づき、`components/ui/` は**プロジェクトのコード**として編集してよい。ただし方法に規律がある。
+- OK: variant 追加、`globals.css` 変数参照、構造的スタイル変更
+- NG: 呼び出し側での見た目打ち消し、部品の fork コピー
 
-**OK**:
-
-- 部品に新しい variant を追加する（例: `CardTitle` に `data-size="sm"` を追加）
-- 部品の間隔やスタイルを構造的に変更する
-- 新しい CSS 変数を `globals.css` に定義して部品から参照する
-
-**NG**:
-
-- 呼び出し側で `className` を使って見た目を毎回打ち消す
-- 部品ファイルを丸ごとコピーして別名で作る
-
-部品を編集した後、公式の更新を取り込みたいときは `npx shadcn@latest add <component> --diff <file>` で差分を確認してマージする。
+更新取り込み: `npx shadcn@latest add <component> --diff <file>`（`--overwrite` はユーザー明示許可なし禁止）
 
 ### 出力後セルフレビュー
 
-コードを出力した後、以下の 3点をセルフレビューし、違反があれば修正版を出す:
-
-1. **shadcn の書き方**: 間隔は親管理（`gap-*`）か？ 色は名前指定（semantic token）か？ 部品の見た目を `className` で上書きしていないか？
-2. **base 準拠**: `asChild` ではなく `render` を使っているか？
-3. **プロジェクトトークン**: `globals.css` の既存トークンで表現できるか？
+1. 間隔は親の `gap-*` か？ 色は semantic token か？
+2. `asChild` ではなく `render` か？
+3. 企画書のペイン責務（Pane 3 非編集）を守っているか？
+4. `layoutType` 分岐は Pane 2 / 3 の両方に必要か？
 
 ## SSoT エスカレーション規律
 
-このプロジェクトは教材。受講生が「自分の思想を画面にする」ことがゴール。AI が独断でデザインを決めると受講生の学習機会を奪う。
-
-**SSoT を経由しない UI 変更は禁止。** 既存 SSoT で作れないものが出てきたら、以下の 4分岐で診断し、必ずユーザーに聞く。
+**SSoT を経由しない UI 変更は禁止。** 不足時は 4 分岐でユーザーに確認する。
 
 ### 作業前の確認（必ず実行）
-
-以下のチェックリストを応答にそのままコピーし、各項目を完了したら `[x]` に置き換えながら進む。スキップは禁止。
 
 ```
 SSoT 把握:
 - [ ] app/globals.css を読み、既存の semantic token を列挙した
 - [ ] components/ui/ を ls し、利用可能な shadcn 部品を列挙した
-- [ ] components/primitives/ を ls し、Inline* 等のプロジェクト固有部品を列挙した
-- [ ] openspec/decision/ を ls し、関連する ADR を読了した
+- [ ] components/primitives/ を ls し、Inline* 等を列挙した
+- [ ] lib/schema.ts の ProposalPage / layoutType を確認した
+- [ ] data/proposal.json のページ構成を確認した
+- [ ] ProposalWorkspace / PageContentPane / PagePreviewPane の既存パターンを確認した
 ```
 
-このチェックが全て埋まる前にコード生成を開始してはならない。
+チェック完了前にコード生成を開始しない。
 
 ### 4 分岐の決定木
 
-既存 SSoT で作れる → そのまま実装。作れない → 以下に進む。
+| 分岐 | 不足の例 |
+|------|----------|
+| 3a トークン | プレビュー用の新しい semantic 色が `globals.css` にない |
+| 3b 部品 | 既存 shadcn / Inline* で表現できない入力形 |
+| 3c パターン | 新 layoutType の編集・プレビュー規律が未定 |
+| 3d 情報設計 | 章の階層・1 ページのフィールド・プレビュー形式が未定 |
 
-**いずれの分岐でも、ユーザーの判断なしに実装に進んではならない。**
+**3d ではコードを書かない。** grill-me 相当の合意があるか確認する。
 
-#### 3a. トークンの穴
-
-色・余白・角丸・影・フォント等の値が既存トークンで足りない。
-
-やること: 何が足りないかを 1行で説明 → `@theme` への追加案を提示 → ユーザーの判断を仰ぐ
-
-やってはいけないこと: 生の色クラスの使用 / 「一時的に hardcoded で後で直す」式の仮対応 / ユーザーに聞かず `@theme` を変更
-
-#### 3b. 部品の穴
-
-既存部品で表現できない形・variant が必要。
-
-やること: 既存部品の variant / size で代替できないか先に試す → 不可能なら新 variant または新プリミティブを起案 → ユーザーの判断を仰ぐ
-
-やってはいけないこと: 部品ファイルを fork コピー / 呼び出し側で className の上書きで済ませる
-
-#### 3c. パターンの穴
-
-レイアウトパターン・複数部品の組み合わせ規則・状態（empty / error / loading）の規律がない。
-
-やること: 既存 ADR を読み、本当に規律がないことを確認 → 規律案を起案 → ユーザーの判断を仰ぐ
-
-やってはいけないこと: 「とりあえず置いてみる」で恒久パターンを既成事実化
-
-#### 3d. 情報設計の穴
-
-ペインに何を載せるか・並び順・情報の増減の規律がない。
-
-やること: **コードを書かない**。何を載せるか・優先順位・並び順を質問する → ユーザーが決めてから実装
-
-やってはいけないこと: 「採用管理ならこれが普通だろう」と独断で情報を足す / 削る / 並び替える
+やってはいけないこと: 「採用管理ならこう」と独断でペインやフィールドを足す / 候補者・ステージの UI を企画書に戻す。
 
 ### エスカレーションのテンプレート
 
 ```
 [診断]
-何が足りない: <1 行説明>
-分岐: 3a / 3b / 3c / 3d のどれか
+何が足りない: <1 行>
+分岐: 3a / 3b / 3c / 3d
 
 [根拠]
-Refactoring UI の <軸> / ADR の <規律> / shadcn idiom 上の <理由>
+本スキルの <規律> / shadcn idiom / 既存 layoutType
 
 [提案]
-案1: <内容>（メリット / デメリット）
-案2: <内容>（メリット / デメリット）
+案1: …（メリット / デメリット）
+案2: …
 
 [ユーザーへの質問]
-どちらで進めますか？別案ありますか？
+どちらで進めますか？
 ```
 
-### 評価軸（Refactoring UI）
+## 実装の定番手順
 
-エスカレーション時の根拠に使う:
+大きな変更は **1 ステップずつ**。採用管理コード（`Workspace.tsx` 等）には手を入れない。
 
-- Hierarchy（階層）/ Spacing（余白）/ Typography（タイポ）/ Color（色）/ Depth（影）/ Polish（空状態・エラー状態・ローディング状態・微調整）
+1. **データ** — `lib/schema.ts` + `data/proposal.json`
+2. **Pane 1** — `OutlinePane.tsx`（章立て表示）
+3. **Pane 2** — `PageContentPane.tsx`（`layoutType` 分岐に編集 UI 追加）
+4. **Pane 3** — `PagePreviewPane.tsx`（同じ型の読み取り専用描画）
+5. **配線** — `ProposalWorkspace.tsx`（state / ハンドラ）
+6. **ラベル** — `lib/labels.ts`
+7. **テスト** — `__tests__/proposal.test.ts` / `outline.test.ts`
 
-## ペイン編集導線
-
-### Pane 3 と Pane 4 の責務分離
-
-**「Pane 3 = 読む場所、Pane 4 = 編集の本拠地」**。詳細は `openspec/decision/` 配下の最新 ADR を確認する。
-
-- Pane 3 のカードに inline 編集 UI（input・textarea・編集ボタン）を新たに置かない
-- 編集機能を足したい時は Pane 4 側に置く
-- 「Pane 3 にも編集を持たせたい」と要望が来たら、まず原則との衝突を伝え、本当に必要かを問い直す
-
-### インライン編集プリミティブの再利用
-
-`components/primitives/` の既存プリミティブを再利用する（`ls` して名前を確認すること）。新しい編集 UI のスタイル流派を独自に増やさない。
-
-導入禁止の編集 UI: 鉛筆アイコン式 / 「編集」ボタン式 / フォーム・モーダル一括編集式
-
-### 入力保存規約
-
-- 1 行 `input`: Enter で保存 / Esc でキャンセル / blur で保存
-- 複数行 `textarea`: **Cmd+Enter で保存**（Enter は改行）/ Esc でキャンセル / blur で保存
-- ホバー時のみ薄い枠を出す。常時の枠は出さない
-
-### 担当の用語分離
-
-候補者単位とステージ単位で用語を使い分ける。混ぜない。
-
-- 候補者単位: 「採用担当」
-- ステージ単位: 「面接官」（書類選考は「審査担当」）
+案件トグル（3A/3B・章8）を増やすときは `lib/computed/proposal.ts` に集約し、`ProposalWorkspace` から呼ぶ。
 
 ## 角丸（border-radius）の階層ルール
 
-`rounded-*` クラスの選択に迷ったとき、以下の 4 ルールで判断する。役割 × R クラスの対応表は `openspec/changes/add-4pane-workspace-template/mockup-guide.md` の角丸セクションを参照。
-
-### ルール 1: 親 R ≧ 子 R
-
-親の箱に当てた R より大きな R を、その中の要素に付けない。
-
-### ルール 2: 同格の島は同じ R
-
-`bg-card` で囲った「島」は原則 `rounded-lg` に揃える。`Card` 本体だけは `rounded-xl` の例外。
-
-### ルール 3: 厳密な同心までは求めない
-
-Tailwind のスケール（`xl/lg/md/sm`）で段差が視覚的に分かれば十分。
-
-### ルール 4: 高密度 UI での例外
-
-行密度を上げるために `bg-card` の島を `rounded-md` に下げてよい。ただし子要素には `rounded-md` より大きな R を付けない（ルール 1 を維持）。
+1. **親 R ≧ 子 R**
+2. **`bg-card` の島は原則 `rounded-lg`**（`Card` 本体は `rounded-xl` 例外）
+3. **厳密な同心は不要** — 視覚的段差が分かればよい
+4. **高密度 UI** — 島を `rounded-md` に下げてよいが、子にそれより大きい R を付けない
 
 ## React 19 ルール
 
-### Effect 内同期 setState 禁止
+- `useEffect` 内の同期 `setState` で props を複製しない
+- ページ切替のリセットは `key={page.id}` でリマウント
+- ユーザー操作はイベントハンドラに置く（Effect + フラグより直接 `onClick` / `onSave`）
 
-`useEffect` の中で同期的に `setState` を呼んで初期値を入れ直すパターンは禁止。
+## 採用管理 legacy について
 
-代替パターン:
-
-- 親側で `key` を変更して子コンポーネントを再マウントし、`useState(initialValue)` で初期化する
-- フォーカス + 全選択は `autoFocus` + `onFocus={(e) => e.target.select()}` で実現する
+`components/workspace/Workspace.tsx` 以下の採用管理コンポーネントと `data/candidates.json` は **参照専用**。
+企画書 UI の変更では触らない。詳細は [references/recruitment-legacy.md](references/recruitment-legacy.md)。
